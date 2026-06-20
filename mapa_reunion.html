@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Asistencia — Reunión</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0f1e;--card:#111827;--border:#1f2937;
+  --text:#f1f5f9;--muted:#6b7280;--accent:#3b82f6;
+  --green:#16a34a;--red:#dc2626;
+}
+html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);}
+body{display:flex;flex-direction:column;}
+.screen{display:none;flex-direction:column;flex:1;min-height:0;}
+.screen.active{display:flex;}
+#s-entry{align-items:center;justify-content:center;padding:20px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:32px 26px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:20px;box-shadow:0 24px 60px rgba(0,0,0,.5);}
+.logo{width:50px;height:50px;background:#1d4ed8;border-radius:13px;display:flex;align-items:center;justify-content:center;margin:0 auto;}
+.card h1{font-size:21px;font-weight:800;text-align:center;}
+.card p{font-size:13px;color:var(--muted);text-align:center;}
+label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+input[type=text]{width:100%;background:#060d1a;border:2px solid var(--border);color:var(--text);padding:11px 13px;border-radius:10px;font-size:16px;font-weight:600;outline:none;transition:border-color .2s;}
+input[type=text]:focus{border-color:var(--accent);}
+input[type=text]::placeholder{font-weight:400;font-size:14px;color:var(--muted);}
+.cnt-row{display:flex;align-items:center;background:#060d1a;border:2px solid var(--border);border-radius:10px;overflow:hidden;}
+.cnt-row:focus-within{border-color:var(--accent);}
+.cbtn{width:48px;height:50px;border:none;background:none;color:var(--text);font-size:22px;cursor:pointer;}
+.cbtn:hover{background:rgba(255,255,255,.06);}
+.cval{flex:1;text-align:center;font-size:21px;font-weight:800;}
+.btn-ingrese{padding:15px;background:var(--green);border:none;border-radius:11px;color:#fff;font-size:15px;font-weight:800;cursor:pointer;transition:all .15s;}
+.btn-ingrese:hover{background:#15803d;}
+.admin-link{background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;text-decoration:underline;text-align:center;}
+.bar{background:var(--card);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.pill{background:#1e3a8a;color:#93c5fd;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;}
+.bar-title{flex:1;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.btn-red{padding:7px 14px;background:var(--red);border:none;border-radius:8px;color:#fff;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;}
+.btn-red:hover{background:#b91c1c;}
+.btn-blue{padding:7px 14px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;}
+.btn-blue:hover{background:#2563eb;}
+.map-wrap{flex:1;position:relative;overflow:hidden;background:#060d1a;min-height:0;}
+.map-img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);max-width:100%;max-height:100%;pointer-events:none;user-select:none;display:none;}
+.drop-zone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);cursor:pointer;border:2px dashed #1e3a5f;margin:24px;border-radius:14px;transition:all .2s;z-index:5;}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--accent);color:var(--accent);background:rgba(59,130,246,.04);}
+.drop-zone p{font-size:14px;}
+.drop-zone small{font-size:12px;opacity:.6;}
+.zone-box{position:absolute;border:2.5px solid;border-radius:7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;transition:filter .15s, transform .1s;}
+.zone-box:hover{filter:brightness(1.25);}
+.zone-box.selected{filter:brightness(1.3);transform:scale(1.03);z-index:30!important;}
+.zone-bg{position:absolute;inset:0;opacity:.2;}
+.zone-name{position:relative;font-size:10px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:.05em;text-shadow:0 1px 3px rgba(0,0,0,.9);line-height:1;}
+.zone-count{position:relative;font-size:20px;font-weight:900;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8);line-height:1;}
+.zone-count-sub{position:relative;font-size:9px;color:rgba(255,255,255,.8);font-weight:600;}
+.zone-people{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;padding:0 4px;}
+.zpill{font-size:8px;font-weight:700;padding:1px 4px;border-radius:3px;background:rgba(0,0,0,.35);color:#fff;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#draw-rect{position:absolute;border:2px dashed #3b82f6;background:rgba(59,130,246,.1);border-radius:4px;pointer-events:none;display:none;}
+#confirm-bar{background:var(--card);border-top:1px solid var(--border);padding:12px 14px;display:none;align-items:center;gap:12px;flex-shrink:0;flex-wrap:wrap;}
+#confirm-bar.show{display:flex;}
+#confirm-bar p{font-size:13px;color:var(--muted);flex:1;}
+.btn-confirm{padding:10px 22px;background:var(--green);border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;}
+.btn-confirm:hover{background:#15803d;}
+.hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(6,13,26,.85);backdrop-filter:blur(6px);border:1px solid var(--border);color:#94a3b8;font-size:12px;padding:6px 16px;border-radius:20px;pointer-events:none;white-space:nowrap;}
+#live-badge{position:absolute;top:10px;right:10px;background:rgba(6,13,26,.88);backdrop-filter:blur(4px);border:1px solid var(--border);border-radius:10px;padding:7px 12px;display:flex;flex-direction:column;gap:4px;z-index:20;display:none;}
+.lb-row{display:flex;align-items:center;gap:6px;font-size:11px;}
+.lb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.lb-row span{color:var(--muted);}
+.lb-row b{color:var(--text);}
+#admin-panel{width:240px;background:var(--card);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;}
+#admin-panel .ph{padding:10px 13px;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+#zone-list-admin{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px;}
+.za-row{display:flex;align-items:center;gap:8px;padding:7px 9px;background:var(--bg);border:1px solid var(--border);border-radius:8px;}
+.za-color{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.za-name{flex:1;font-size:12px;font-weight:600;}
+.za-del{background:none;border:none;color:var(--muted);cursor:pointer;padding:2px;opacity:0;}
+.za-row:hover .za-del{opacity:1;}
+.za-del:hover{color:var(--red);}
+#admin-panel .empty{text-align:center;color:var(--muted);font-size:12px;padding:24px;line-height:1.7;}
+.btn-save-zones{margin:8px;padding:9px;background:var(--green);border:none;border-radius:8px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;}
+.btn-save-zones:hover{background:#15803d;}
+.color-row{display:flex;gap:6px;flex-wrap:wrap;}
+.cswatch{width:24px;height:24px;border-radius:5px;border:2px solid transparent;cursor:pointer;transition:transform .1s;}
+.cswatch:hover{transform:scale(1.15);}
+.cswatch.sel{border-color:#fff;}
+.gdrive-row{display:flex;gap:6px;width:80%;max-width:340px;}
+.gdrive-row input{flex:1;background:#060d1a;border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:7px;font-size:12px;outline:none;min-width:0;}
+.gdrive-row input:focus{border-color:var(--accent);}
+.gdrive-row button{background:#1d4ed8;border:none;color:#fff;padding:7px 12px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.gdrive-row button:hover{background:#1e40af;}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--card);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;padding:10px 20px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:transform .3s;pointer-events:none;z-index:999;white-space:nowrap;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+.mode-toggle{display:flex;background:var(--bg);border-radius:7px;padding:3px;gap:2px;}
+.mode-btn{padding:4px 11px;border:none;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;background:none;color:var(--muted);}
+.mode-btn.on{background:var(--accent);color:#fff;}
+</style>
+</head>
+<body>
+<div class="screen active" id="s-entry">
+  <div class="card">
+    <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2.2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+    <div><h1>¿Dónde estás?</h1><p>Ingresa tu nombre, cuántos son, y toca tu zona en el mapa</p></div>
+    <div><label>Tu nombre</label><input id="inp-nombre" type="text" placeholder="Ej: Juan Pérez" maxlength="40" autocomplete="off"></div>
+    <div><label>Personas en tu grupo (incluido tú)</label>
+      <div class="cnt-row"><button class="cbtn" onclick="chg(-1)">−</button><div class="cval" id="cnt-val">1</div><button class="cbtn" onclick="chg(+1)">+</button></div></div>
+    <button class="btn-ingrese" onclick="ingrese()">✓ INGRESÉ — elegir mi zona</button>
+    <button class="admin-link" onclick="adminLogin()">⚙ Modo administrador</button>
+  </div>
+</div>
+<div class="screen" id="s-user">
+  <div class="bar"><div class="pill" id="u-pill">—</div><div class="bar-title" id="u-hint">Toca la zona donde estás</div><button class="btn-red" onclick="sali()">✕ SALÍ</button></div>
+  <div style="display:flex;flex:1;min-height:0;">
+    <div class="map-wrap" id="u-map-wrap">
+      <div class="drop-zone" id="u-drop">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 5"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>
+        <p>Carga la imagen del mapa</p>
+        <div class="gdrive-row" onclick="event.stopPropagation()"><input id="u-gdrive-inp" type="text" placeholder="Pega el link de Google Drive…" onclick="event.stopPropagation()"><button onclick="event.stopPropagation();loadGDrive('u')">Cargar</button></div>
+        <small>— o arrastra / selecciona un archivo —</small>
+        <input type="file" id="u-file-in" accept="image/*" style="display:none">
+      </div>
+      <img class="map-img" id="u-map-img" alt="Mapa">
+      <div id="u-zones-layer"></div>
+      <div id="live-badge"><div class="lb-row"><div class="lb-dot" style="background:#22c55e"></div><span>Presentes:</span><b id="lb-p">0</b></div><div class="lb-row"><div class="lb-dot" style="background:#3b82f6"></div><span>Grupos:</span><b id="lb-g">0</b></div></div>
+      <div class="hint" id="u-map-hint" style="display:none">Toca una zona para seleccionarla</div>
+    </div>
+  </div>
+  <div id="confirm-bar"><p id="confirm-txt">Zona seleccionada</p><button class="btn-confirm" onclick="confirmar()">✓ Confirmar aquí</button></div>
+</div>
+<div class="screen" id="s-admin">
+  <div class="bar"><div class="pill" style="background:#374151;color:#d1d5db">ADMIN</div><div class="bar-title">Dibuja las zonas del mapa</div>
+    <div class="mode-toggle"><button class="mode-btn on" id="btn-mode-draw" onclick="setAdminMode('draw')">✏ Dibujar</button><button class="mode-btn" id="btn-mode-view" onclick="setAdminMode('view')">👁 Ver</button></div>
+    <button class="btn-blue" onclick="showScreen('s-entry')">← Volver</button></div>
+  <div style="display:flex;flex:1;min-height:0;">
+    <div class="map-wrap" id="a-map-wrap">
+      <div class="drop-zone" id="a-drop">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 5"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>
+        <p>Carga la imagen del mapa</p>
+        <div class="gdrive-row" onclick="event.stopPropagation()"><input id="a-gdrive-inp" type="text" placeholder="Pega el link de Google Drive…" onclick="event.stopPropagation()"><button onclick="event.stopPropagation();loadGDrive('a')">Cargar</button></div>
+        <small>— o arrastra / selecciona un archivo —</small>
+        <input type="file" id="a-file-in" accept="image/*" style="display:none">
+      </div>
+      <img class="map-img" id="a-map-img" alt="Mapa">
+      <div id="a-zones-layer"></div><div id="draw-rect"></div>
+      <div class="hint" id="a-hint" style="display:none">Arrastra para dibujar una zona</div>
+    </div>
+    <div id="admin-panel"><div class="ph">Zonas definidas</div><div id="zone-list-admin"><div class="empty">Arrastra sobre el mapa<br>para crear zonas</div></div><button class="btn-save-zones" onclick="saveZonesToFirebase()">💾 Guardar zonas</button></div>
+  </div>
+</div>
+<div id="zone-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:300;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;width:100%;max-width:320px;display:flex;flex-direction:column;gap:16px;">
+    <h2 style="font-size:15px;font-weight:700;">Nueva zona</h2>
+    <div><label>Nombre de la zona</label><input type="text" id="z-name-inp" placeholder="Ej: Entrada, Zona Norte…"></div>
+    <div><label>Color</label><div class="color-row" id="color-row"></div></div>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button onclick="closeZoneModal()" style="flex:1;padding:9px;background:var(--border);border:none;border-radius:8px;color:var(--muted);font-size:13px;cursor:pointer;">Cancelar</button>
+      <button onclick="saveZone()" style="flex:2;padding:9px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Crear zona</button>
+    </div>
+  </div>
+</div>
+<div id="toast">✓ Listo</div>
+<script>
+const FIREBASE_URL = 'https://reunion-uni-default-rtdb.firebaseio.com';
+const MAP_IMAGE = 'https://drive.google.com/uc?export=view&id=1wMRHQqxSUVDoxlFsODyzu3-xKoELRtDJ';
+const COLORS = ['#f59e0b','#3b82f6','#10b981','#ef4444','#8b5cf6','#ec4899','#06b6d4','#f97316'];
+let zones=[],presentes={},selColor=COLORS[0],adminMode='draw',imgSrc='',imgLoaded=false;
+let me={nombre:'',personas:1,id:null,zonaId:null},pollTimer=null;
+window.addEventListener('load',()=>{
+  buildColorSwatches();
+  setupDropZone('a-drop','a-file-in','a-map-img',src=>{imgSrc=src;saveImgLocal(src);setAdminMode('draw');renderAdmin();});
+  setupDropZone('u-drop','u-file-in','u-map-img',src=>{imgSrc=src;saveImgLocal(src);renderUser();});
+  setupAdminDraw();
+  document.getElementById('inp-nombre').addEventListener('keydown',e=>e.key==='Enter'&&ingrese());
+  document.getElementById('z-name-inp').addEventListener('keydown',e=>e.key==='Enter'&&saveZone());
+  const savedZones=localStorage.getItem('reunion_zones');
+  if(savedZones){try{zones=JSON.parse(savedZones);}catch(e){}}
+  const savedImg=localStorage.getItem('reunion_img');
+  if(savedImg){imgSrc=savedImg;setImgBoth(savedImg);}
+  else if(MAP_IMAGE){imgSrc=MAP_IMAGE;setImgBoth(MAP_IMAGE);}
+  renderAdmin();loadZonesFromFirebase();
+});
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='s-user'){renderUser();startPoll();}if(id==='s-admin')renderAdmin();}
+function adminLogin(){const pw=prompt('Contraseña de administrador:');if(pw==='1234')showScreen('s-admin');else if(pw!==null)toast('Contraseña incorrecta');}
+let personas=1;
+function chg(d){personas=Math.max(1,personas+d);document.getElementById('cnt-val').textContent=personas;}
+function ingrese(){const n=document.getElementById('inp-nombre').value.trim();if(!n){shake('inp-nombre');return;}me.nombre=n;me.personas=personas;me.id=n.toLowerCase().replace(/s+/g,'_')+'_'+Date.now();me.zonaId=null;document.getElementById('u-pill').textContent=n;document.getElementById('u-hint').textContent=`${personas} persona${personas>1?'s':''} · Toca tu zona`;document.getElementById('confirm-bar').classList.remove('show');showScreen('s-user');}
+function selectZone(zId){me.zonaId=zId;const z=zones.find(z=>z.id===zId);document.getElementById('confirm-bar').classList.add('show');document.getElementById('confirm-txt').textContent=`📍 ${z?z.name:'Zona'} — ${me.personas} persona${me.personas>1?'s':''}`;renderUser();}
+async function confirmar(){if(!me.zonaId){toast('Selecciona una zona primero');return;}const data={nombre:me.nombre,personas:me.personas,zonaId:me.zonaId,ts:Date.now()};try{await fetch(`${FIREBASE_URL}/presentes/${me.id}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});presentes[me.id]=data;document.getElementById('confirm-bar').classList.remove('show');document.getElementById('u-hint').textContent='✓ Registrado — toca otra zona para moverte';renderUser();toast(`✓ ${me.nombre} en ${zones.find(z=>z.id===me.zonaId)?.name||'zona'}`);}catch(e){toast('⚠️ Error al guardar');}}
+async function sali(){stopPoll();if(me.id){try{await fetch(`${FIREBASE_URL}/presentes/${me.id}.json`,{method:'DELETE'});}catch(e){}}me.id=null;me.zonaId=null;presentes={};toast('Has salido 👋');showScreen('s-entry');}
+function renderUser(){const img=document.getElementById('u-map-img');const layer=document.getElementById('u-zones-layer');layer.innerHTML='';if(!imgLoaded||!zones.length)return;const ir=img.getBoundingClientRect();const wr=document.getElementById('u-map-wrap').getBoundingClientRect();const oL=ir.left-wr.left,oT=ir.top-wr.top;let totalP=0,totalG=0;zones.forEach((z,zi)=>{const px=oL+(z.rect.x/100)*ir.width,py=oT+(z.rect.y/100)*ir.height,pw=(z.rect.w/100)*ir.width,ph=(z.rect.h/100)*ir.height;const inZone=Object.values(presentes).filter(p=>p.zonaId===z.id);const cnt=inZone.reduce((s,p)=>s+p.personas,0);totalP+=cnt;totalG+=inZone.length;const isSel=me.zonaId===z.id;const el=document.createElement('div');el.className='zone-box'+(isSel?' selected':'');el.style.cssText=`left:${px}px;top:${py}px;width:${pw}px;height:${ph}px;border-color:${z.color};z-index:${10+zi};`;el.onclick=()=>selectZone(z.id);const names=inZone.map(p=>`<span class="zpill">${escH(p.nombre.split(' ')[0])}${p.personas>1?' ×'+p.personas:''}</span>`).join('');el.innerHTML=`<div class="zone-bg" style="background:${z.color}"></div><div class="zone-name">${escH(z.name)}</div><div class="zone-count">${cnt||0}</div><div class="zone-count-sub">${cnt===0?'Nadie aún':'persona'+(cnt!==1?'s':'')}</div>${names?`<div class="zone-people">${names}</div>`:''}`;layer.appendChild(el);});document.getElementById('lb-p').textContent=totalP;document.getElementById('lb-g').textContent=totalG;document.getElementById('live-badge').style.display='flex';}
+function setAdminMode(m){adminMode=m;document.getElementById('btn-mode-draw').classList.toggle('on',m==='draw');document.getElementById('btn-mode-view').classList.toggle('on',m==='view');const wrap=document.getElementById('a-map-wrap');wrap.style.cursor=m==='draw'?'crosshair':'default';}
+let drawing=false,sx=0,sy=0,pendingRect=null;
+function setupAdminDraw(){const wrap=document.getElementById('a-map-wrap');const dr=document.getElementById('draw-rect');wrap.addEventListener('mousedown',e=>{if(adminMode!=='draw'||!imgLoaded)return;if(e.target.closest('.drop-zone')||e.target.closest('#admin-panel'))return;drawing=true;const r=wrap.getBoundingClientRect();sx=e.clientX-r.left;sy=e.clientY-r.top;dr.style.cssText=`left:${sx}px;top:${sy}px;width:0;height:0;display:block;`;});wrap.addEventListener('mousemove',e=>{if(!drawing)return;const r=wrap.getBoundingClientRect();const cx=e.clientX-r.left,cy=e.clientY-r.top;const x=Math.min(sx,cx),y=Math.min(sy,cy);dr.style.cssText=`left:${x}px;top:${y}px;width:${Math.abs(cx-sx)}px;height:${Math.abs(cy-sy)}px;display:block;`;});wrap.addEventListener('mouseup',e=>{if(!drawing)return;drawing=false;dr.style.display='none';const r=wrap.getBoundingClientRect();const cx=e.clientX-r.left,cy=e.clientY-r.top;const x=Math.min(sx,cx),y=Math.min(sy,cy);const w=Math.abs(cx-sx),h=Math.abs(cy-sy);if(w<20||h<20)return;const img=document.getElementById('a-map-img');const ir=img.getBoundingClientRect();const oL=ir.left-r.left,oT=ir.top-r.top;pendingRect={x:((x-oL)/ir.width)*100,y:((y-oT)/ir.height)*100,w:(w/ir.width)*100,h:(h/ir.height)*100};selColor=COLORS[zones.length%COLORS.length];updateSwatches();document.getElementById('z-name-inp').value=`Zona ${zones.length+1}`;openZoneModal();});wrap.addEventListener('touchstart',e=>{if(adminMode!=='draw'||!imgLoaded)return;const t=e.touches[0];const r=wrap.getBoundingClientRect();drawing=true;sx=t.clientX-r.left;sy=t.clientY-r.top;dr.style.cssText=`left:${sx}px;top:${sy}px;width:0;height:0;display:block;`;},{passive:true});wrap.addEventListener('touchmove',e=>{if(!drawing)return;const t=e.touches[0],r=wrap.getBoundingClientRect();const cx=t.clientX-r.left,cy=t.clientY-r.top;const x=Math.min(sx,cx),y=Math.min(sy,cy);dr.style.cssText=`left:${x}px;top:${y}px;width:${Math.abs(cx-sx)}px;height:${Math.abs(cy-sy)}px;display:block;`;},{passive:true});wrap.addEventListener('touchend',e=>{if(!drawing)return;const ev=new MouseEvent('mouseup',{clientX:e.changedTouches[0].clientX,clientY:e.changedTouches[0].clientY});wrap.dispatchEvent(ev);});}
+function openZoneModal(){document.getElementById('zone-modal').style.display='flex';setTimeout(()=>document.getElementById('z-name-inp').select(),50);}
+function closeZoneModal(){document.getElementById('zone-modal').style.display='none';pendingRect=null;}
+function saveZone(){const name=document.getElementById('z-name-inp').value.trim()||`Zona ${zones.length+1}`;if(!pendingRect)return;zones.push({id:'z_'+Date.now(),name,color:selColor,rect:pendingRect});saveZonesLocal();closeZoneModal();renderAdmin();}
+function deleteZone(id){zones=zones.filter(z=>z.id!==id);saveZonesLocal();renderAdmin();}
+function renderAdmin(){const img=document.getElementById('a-map-img');const layer=document.getElementById('a-zones-layer');layer.innerHTML='';const list=document.getElementById('zone-list-admin');if(!zones.length){list.innerHTML='<div class="empty">Arrastra sobre el mapa<br>para crear zonas</div>';}else{list.innerHTML=zones.map(z=>`<div class="za-row"><div class="za-color" style="background:${z.color}"></div><div class="za-name">${escH(z.name)}</div><button class="za-del" onclick="deleteZone('${z.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>`).join('');}if(!imgLoaded||!zones.length)return;const ir=img.getBoundingClientRect();const wr=document.getElementById('a-map-wrap').getBoundingClientRect();const oL=ir.left-wr.left,oT=ir.top-wr.top;zones.forEach((z,zi)=>{const px=oL+(z.rect.x/100)*ir.width,py=oT+(z.rect.y/100)*ir.height,pw=(z.rect.w/100)*ir.width,ph=(z.rect.h/100)*ir.height;const el=document.createElement('div');el.className='zone-box';el.style.cssText=`left:${px}px;top:${py}px;width:${pw}px;height:${ph}px;border-color:${z.color};z-index:${10+zi};cursor:default;`;el.innerHTML=`<div class="zone-bg" style="background:${z.color}"></div><div class="zone-name">${escH(z.name)}</div>`;layer.appendChild(el);});}
+function saveZonesLocal(){try{localStorage.setItem('reunion_zones',JSON.stringify(zones));}catch(e){}}
+function saveImgLocal(src){try{if(src.length<4*1024*1024)localStorage.setItem('reunion_img',src);}catch(e){}}
+async function saveZonesToFirebase(){saveZonesLocal();if(!FIREBASE_URL||FIREBASE_URL.includes('TU-PROYECTO')){toast('✓ Zonas guardadas localmente');return;}try{await fetch(`${FIREBASE_URL}/zonas.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(zones)});toast('✓ Zonas guardadas');}catch(e){toast('✓ Zonas guardadas localmente');}}
+async function loadZonesFromFirebase(){if(!FIREBASE_URL||FIREBASE_URL.includes('TU-PROYECTO'))return;try{const res=await fetch(`${FIREBASE_URL}/zonas.json`);const data=await res.json();if(Array.isArray(data)&&data.length){zones=data;saveZonesLocal();renderAdmin();}}catch(e){}}
+function startPoll(){stopPoll();fetchPresentes();pollTimer=setInterval(fetchPresentes,5000);}
+function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null;}}
+async function fetchPresentes(){try{const res=await fetch(`${FIREBASE_URL}/presentes.json`);if(!res.ok)return;presentes=await res.json()||{};renderUser();}catch(e){}}
+function gDriveId(link){const m1=link.match(//file/d/([a-zA-Z0-9_-]+)/);const m2=link.match(/[?&]id=([a-zA-Z0-9_-]+)/);return m1?.[1]||m2?.[1]||null;}
+function loadGDrive(prefix){const inp=document.getElementById(`${prefix}-gdrive-inp`);const link=inp.value.trim();if(!link){toast('Pega un link de Google Drive');return;}const id=gDriveId(link);if(!id){toast('⚠️ Link no reconocido. Usa "Compartir → Copiar enlace"');return;}const url=`https://drive.google.com/uc?export=view&id=${id}`;imgSrc=url;localStorage.setItem('reunion_img',url);setImgBoth(url);toast('Cargando imagen…');}
+function setupDropZone(dropId,inputId,imgId,cb){const dz=document.getElementById(dropId);const fi=document.getElementById(inputId);dz.addEventListener('click',()=>fi.click());fi.addEventListener('change',e=>loadFile(e.target.files[0],imgId,cb));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadFile(f,imgId,cb);});}
+function loadFile(f,imgId,cb){const r=new FileReader();r.onload=e=>{const src=e.target.result;setImg(imgId,src);cb(src);};r.readAsDataURL(f);}
+function setImg(imgId,src){const img=document.getElementById(imgId);img.src=src;img.style.display='block';const dropId=imgId==='a-map-img'?'a-drop':'u-drop';document.getElementById(dropId).style.display='none';const hintId=imgId==='a-map-img'?'a-hint':'u-map-hint';document.getElementById(hintId).style.display='block';imgLoaded=true;}
+function setImgBoth(src){const probe=new Image();probe.crossOrigin='anonymous';probe.onload=()=>{setImg('a-map-img',src);setImg('u-map-img',src);imgLoaded=true;renderAdmin();renderUser();};probe.onerror=()=>{const id=src.match(/id=([a-zA-Z0-9_-]+)/)?.[1];if(id&&!src.includes('lh3')){const fallback=`https://lh3.googleusercontent.com/d/${id}`;localStorage.setItem('reunion_img',fallback);setImg('a-map-img',fallback);setImg('u-map-img',fallback);imgLoaded=true;renderAdmin();renderUser();}else{toast('⚠️ No se pudo cargar la imagen.');}};probe.src=src;}
+function buildColorSwatches(){const cr=document.getElementById('color-row');COLORS.forEach((c,i)=>{const s=document.createElement('div');s.className='cswatch'+(i===0?' sel':'');s.style.background=c;s.onclick=()=>{selColor=c;updateSwatches();};cr.appendChild(s);});}
+function updateSwatches(){document.querySelectorAll('.cswatch').forEach((s,i)=>{s.classList.toggle('sel',COLORS[i]===selColor);});}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+function shake(id){const el=document.getElementById(id);el.style.animation='none';el.offsetHeight;el.style.animation='shake .3s ease';}
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+window.addEventListener('resize',()=>{if(imgLoaded){renderUser();renderAdmin();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoneModal();});
+</script>
+<style>@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}</style>
+</body>
+</html>
